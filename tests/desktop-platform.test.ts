@@ -270,7 +270,7 @@ describe("desktop permission grants", () => {
 	const own = "http://127.0.0.1:9000";
 	/** Electron reports the origin of a permission check as a URL, with a trailing slash. */
 	const asReported = (origin: string) => `${origin}/`;
-	const granted = ["media", "clipboard-sanitized-write", "local-fonts"];
+	const granted = ["media", "clipboard-sanitized-write", "local-fonts", "notifications"];
 
 	it("grants the listed permissions to the app's own origin and nothing else", () => {
 		const grants = permissionGrants(own);

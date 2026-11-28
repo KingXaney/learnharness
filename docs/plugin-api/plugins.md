@@ -66,6 +66,9 @@ id: string;
 
 ### PluginAction name
 
+Button text, tooltip and accessible name. To change it later, set it on the
+registered action and call refreshActions(); placements update in place.
+
 ```ts
 name: string;
 ```
@@ -73,6 +76,7 @@ name: string;
 ### PluginAction icon
 
 Trusted plugin SVG markup. The host still renders the surrounding button.
+A changed icon is applied by refreshActions(), like a changed name.
 
 ```ts
 icon?: string;
@@ -811,7 +815,10 @@ placeAction(placement: PluginActionPlacement): () => void;
 
 ### PluginFrontendContext refreshActions
 
-Explicitly notify the host when dynamic action enabled state changes.
+Explicitly notify the host when an action's dynamic state changes: its
+enabled state, or a `name` or `icon` set on the registered action. The host
+reads them again and updates every placement in place. A change that is not
+followed by this call is not shown.
 
 ```ts
 refreshActions(): void;

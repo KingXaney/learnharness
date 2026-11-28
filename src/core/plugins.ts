@@ -218,8 +218,11 @@ export type PluginActionContext =
 	| { placement: "graph"; surface: "graph" };
 export interface PluginAction {
 	id: string;
+	/** Button text, tooltip and accessible name. To change it later, set it on the
+	 * registered action and call refreshActions(); placements update in place. */
 	name: string;
-	/** Trusted plugin SVG markup. The host still renders the surrounding button. */
+	/** Trusted plugin SVG markup. The host still renders the surrounding button.
+	 * A changed icon is applied by refreshActions(), like a changed name. */
 	icon?: string;
 	/** Opt in without creating chrome. Scope/default are captured at registration. */
 	readonly shortcut?: import("./plugin-shortcuts.ts").PluginActionShortcut;
@@ -291,7 +294,10 @@ export interface PluginFrontendContext {
 	/** Place an already registered action in explicit host chrome. Invalid targets
 	 * or duplicate placement IDs throw. Returns unregister for this placement only. */
 	placeAction(placement: PluginActionPlacement): () => void;
-	/** Explicitly notify the host when dynamic action enabled state changes. */
+	/** Explicitly notify the host when an action's dynamic state changes: its
+	 * enabled state, or a `name` or `icon` set on the registered action. The host
+	 * reads them again and updates every placement in place. A change that is not
+	 * followed by this call is not shown. */
 	refreshActions(): void;
 	/** Register learner-input preparation under this plugin's identity. Invalid or
 	 * duplicate definitions throw; returned unregister aborts its captured scope.

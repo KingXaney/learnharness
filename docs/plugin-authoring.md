@@ -265,7 +265,9 @@ or graph-selection internals.
 Register an action **before** placing it. An action has `id`, `name`, optional trusted
 SVG `icon`, optional declarative `shortcut`, optional `disabled` boolean/context predicate, and `run(context)` (sync or
 async). The host supplies button/tooltip, busy/repeat prevention and error reporting.
-Use `ctx.refreshActions()` when plugin state changes a dynamic predicate.
+Use `ctx.refreshActions()` when plugin state changes a dynamic predicate, or after
+setting a new `name` or `icon` on a registered action: the host reads both again and
+updates every placement in place. A change without that call is not shown.
 
 Placements have independent IDs/unregister handles: `{ id, actionId, location }`.
 `sidebar` shares the core action area; `graph` uses the graph action strip. `top-bar`
@@ -313,7 +315,8 @@ ctx.registerAction({
 `scope: "app"` explicitly enables an action across pages. Otherwise provide a nonempty
 `sessions` and/or `views` scope; view IDs always belong to this plugin. Registration
 captures a detached/frozen scope/default. Unregister/re-register to change them;
-`refreshActions()` remains for dynamic enabled state, not shortcut metadata changes.
+`refreshActions()` remains for dynamic enabled state, `name` and `icon`, not shortcut
+metadata changes.
 A shortcut requires no button placement, and actions without `shortcut` are unchanged.
 Existing actions opting in must accept `placement: "keyboard"`, not assume `top-bar`.
 App-wide actions still receive actual session/plugin-view context on those pages.

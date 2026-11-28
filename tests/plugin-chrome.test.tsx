@@ -127,4 +127,35 @@ describe("explicit plugin chrome", () => {
 			assert.equal(f.document.querySelector('[aria-label="More plugin actions"]'), null, "wide header restores inline action");
 		} finally { await f.close(); }
 	});
+
+	it("refreshActions applies a changed action name and icon to every placement, in place", async () => {
+		let context!: PluginFrontendContext;
+		const icon = (mark: string) => `<svg viewBox="0 0 24 24"><path data-fixture-icon="${mark}" d="M0 0h24v24H0z" /></svg>`;
+		// A plugin that shows state in its label, such as the minutes since a break.
+		const action = { id: "timer", name: "Study 24m", icon: icon("study"), run() {} };
+		const f = await mountPluginChrome({ activate(ctx) {
+			context = ctx;
+			ctx.registerAction(action);
+			ctx.placeAction({ id: "sidebar", actionId: "timer", location: "sidebar" });
+			ctx.placeAction({ id: "top", actionId: "timer", location: "top-bar", sessions: ["teaching"] });
+		} }, <><PluginSidebarActions><button>Teaching</button></PluginSidebarActions><TopBar><h1 data-plugin-chrome-title>Session</h1><div className="min-w-4 flex-1" aria-hidden="true" /><PluginTopBarActions context={session} /></TopBar></>);
+		try {
+			const button = (placement: string) => f.document.querySelector<HTMLButtonElement>(`[data-plugin-action="fixture/${placement}"]`)!;
+			const shown = (placement: string) => {
+				const element = button(placement);
+				return [element.textContent, element.getAttribute("title"), element.getAttribute("aria-label"), element.querySelector("[data-fixture-icon]")?.getAttribute("data-fixture-icon")];
+			};
+			const mounted = { sidebar: button("sidebar"), top: button("top") };
+			for (const placement of ["sidebar", "top"]) assert.deepEqual(shown(placement), ["Study 24m", "Study 24m", "Study 24m", "study"]);
+
+			action.name = "Break due"; action.icon = icon("break");
+			await act(async () => {});
+			for (const placement of ["sidebar", "top"]) assert.deepEqual(shown(placement), ["Study 24m", "Study 24m", "Study 24m", "study"], "a change the host was not told about is not shown");
+
+			await act(async () => { context.refreshActions(); });
+			for (const placement of ["sidebar", "top"]) assert.deepEqual(shown(placement), ["Break due", "Break due", "Break due", "break"]);
+			assert.equal(button("sidebar"), mounted.sidebar, "the sidebar button is relabelled, not replaced");
+			assert.equal(button("top"), mounted.top, "the top-bar button is relabelled, not replaced");
+		} finally { await f.close(); }
+	});
 });
